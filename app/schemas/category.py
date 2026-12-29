@@ -12,10 +12,17 @@ class CategoryType(str, Enum):
 
 
 class CategoryCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
+    name: str = Field(
+        min_length=1,
+        max_length=100
+    )
+
     category_type: CategoryType
 
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid"
+    )
 
 
 class CategoryResponse(BaseModel):
@@ -25,4 +32,6 @@ class CategoryResponse(BaseModel):
     category_type: CategoryType
     created_at: datetime
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True
+    )

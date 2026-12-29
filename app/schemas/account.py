@@ -15,27 +15,40 @@ class AccountType(str, Enum):
 
 
 class AccountCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
+    name: str = Field(
+        min_length=1,
+        max_length=100
+    )
+
     account_type: AccountType
+
     initial_balance: Decimal = Field(
         default=Decimal("0.00"),
         max_digits=14,
         decimal_places=2
     )
 
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid"
+    )
 
 
 class AccountUpdate(BaseModel):
-    name: str | None = Field(
+    name: str = Field(
         default=None,
         min_length=1,
         max_length=100
     )
-    account_type: AccountType | None = None
-    active: bool | None = None
 
-    model_config = ConfigDict(str_strip_whitespace=True)
+    account_type: AccountType = None
+
+    active: bool = None
+
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid"
+    )
 
 
 class AccountResponse(BaseModel):
@@ -47,4 +60,6 @@ class AccountResponse(BaseModel):
     active: bool
     created_at: datetime
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True
+    )
