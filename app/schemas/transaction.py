@@ -63,3 +63,24 @@ class TransactionResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class TransactionUpdate(BaseModel):
+    account_id: UUID | None = None
+    category_id: UUID | None = None
+    description: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=255
+    )
+    amount: Decimal | None = Field(
+        default=None,
+        gt=0,
+        max_digits=14,
+        decimal_places=2
+    )
+    transaction_date: date | None = None
+    payment_method: PaymentMethod | None = None
+    notes: str | None = None
+
+    model_config = ConfigDict(str_strip_whitespace=True)
