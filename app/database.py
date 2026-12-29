@@ -3,11 +3,12 @@ from functools import lru_cache
 
 from supabase import Client, create_client
 
-from app.config import settings
+from app.config import get_settings
 
 
 @lru_cache
 def get_supabase() -> Client:
+    settings = get_settings()
 
     client = create_client(
         settings.SUPABASE_URL,

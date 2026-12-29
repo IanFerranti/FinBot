@@ -1,7 +1,14 @@
 
+import logging
+
 from fastapi import FastAPI, HTTPException
 
 from app.database import get_supabase
+
+
+logging.basicConfig(level=logging.INFO)
+
+logger = logging.getLogger(__name__)
 
 
 app = FastAPI(
@@ -13,7 +20,6 @@ app = FastAPI(
 
 @app.get("/")
 def root():
-
     return {
         "application": "FinBot",
         "version": "0.1.0",
@@ -23,7 +29,6 @@ def root():
 
 @app.get("/health")
 def health():
-
     return {
         "application": "FinBot",
         "status": "healthy"
@@ -32,7 +37,6 @@ def health():
 
 @app.get("/health/db")
 def database_health():
-
     try:
         supabase = get_supabase()
 
@@ -47,9 +51,8 @@ def database_health():
             "message": "Conexão realizada com sucesso."
         }
 
-    except Exception as error:
-
-        print(f"Erro ao conectar com Supabase: {error}")
+    except Exception:
+        logger.exception("Erro ao conectar com Supabase.")
 
         raise HTTPException(
             status_code=503,
