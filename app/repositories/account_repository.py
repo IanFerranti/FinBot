@@ -21,6 +21,9 @@ class AccountRepository:
             .execute()
         )
 
+        if not response.data:
+            raise RuntimeError("Não foi possível criar a conta.")
+
         return response.data[0]
 
     def list_by_user(self, user_id: UUID) -> list[dict]:
@@ -32,7 +35,7 @@ class AccountRepository:
             .execute()
         )
 
-        return response.data
+        return response.data or []
 
     def get_by_id(
         self,
@@ -56,9 +59,24 @@ class AccountRepository:
         account_id: UUID,
         data: dict
     ) -> dict | None:
+        allowed_fields = {
+            "name",
+            "account_type",
+            "active"
+        }
+
+        payload = {
+            key: value
+            for key, value in data.items()
+            if key in allowed_fields
+        }
+
+        if not payload:
+            return None
+
         response = (
             self.db.table("accounts")
-            .update(data)
+            .update(payload)
             .eq("id", str(account_id))
             .eq("user_id", str(user_id))
             .execute()

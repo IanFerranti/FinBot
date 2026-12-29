@@ -21,6 +21,9 @@ class TransactionRepository:
             .execute()
         )
 
+        if not response.data:
+            raise RuntimeError("Não foi possível criar a transação.")
+
         return response.data[0]
 
     def list_by_user(
@@ -31,6 +34,9 @@ class TransactionRepository:
         end_date: str | None = None,
         limit: int = 100
     ) -> list[dict]:
+
+        if not 1 <= limit <= 500:
+            raise ValueError("O limite deve estar entre 1 e 500.")
 
         query = (
             self.db.table("transactions")
@@ -54,7 +60,7 @@ class TransactionRepository:
             .execute()
         )
 
-        return response.data
+        return response.data or []
 
     def get_by_id(
         self,
@@ -80,9 +86,28 @@ class TransactionRepository:
         data: dict
     ) -> dict | None:
 
+        allowed_fields = {
+            "account_id",
+            "category_id",
+            "description",
+            "amount",
+            "transaction_date",
+            "payment_method",
+            "notes"
+        }
+
+        payload = {
+            key: value
+            for key, value in data.items()
+            if key in allowed_fields
+        }
+
+        if not payload:
+            return None
+
         response = (
             self.db.table("transactions")
-            .update(data)
+            .update(payload)
             .eq("id", str(transaction_id))
             .eq("user_id", str(user_id))
             .execute()

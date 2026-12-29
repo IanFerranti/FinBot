@@ -21,6 +21,9 @@ class CategoryRepository:
             .execute()
         )
 
+        if not response.data:
+            raise RuntimeError("Não foi possível criar a categoria.")
+
         return response.data[0]
 
     def list_by_user(
@@ -39,7 +42,7 @@ class CategoryRepository:
 
         response = query.order("name").execute()
 
-        return response.data
+        return response.data or []
 
     def get_by_id(
         self,
