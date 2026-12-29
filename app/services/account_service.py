@@ -49,7 +49,9 @@ class AccountService:
         )
 
         if not payload:
-            raise ValueError("Nenhum dado foi informado para atualização.")
+            raise ValueError(
+                "Nenhum dado foi informado para atualização."
+            )
 
         updated = self.repository.update(
             user_id,

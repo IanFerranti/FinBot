@@ -79,16 +79,12 @@ class TransactionService:
             )
 
         if not data.account_id:
-            raise ValueError(
-                "É necessário informar uma conta."
-            )
+            raise ValueError("É necessário informar uma conta.")
 
         if not data.category_id:
-            raise ValueError(
-                "É necessário informar uma categoria."
-            )
+            raise ValueError("É necessário informar uma categoria.")
 
-        if data.payment_method.value == "credit":
+        if data.payment_method == "credit":
             raise ValueError(
                 "Compras no crédito serão implementadas no módulo de cartões."
             )
@@ -130,7 +126,9 @@ class TransactionService:
             raise ValueError("Tipo de transação inválido.")
 
         if start_date and end_date and start_date > end_date:
-            raise ValueError("A data inicial não pode ser posterior à final.")
+            raise ValueError(
+                "A data inicial não pode ser posterior à final."
+            )
 
         return self.repository.list_by_user(
             user_id=user_id,
@@ -165,6 +163,11 @@ class TransactionService:
 
         current = self.get(user_id, transaction_id)
 
+        if current["transaction_type"] not in ("income", "expense"):
+            raise ValueError(
+                "Este módulo só permite atualizar receitas e despesas."
+            )
+
         payload = data.model_dump(
             mode="json",
             exclude_unset=True
@@ -175,13 +178,18 @@ class TransactionService:
                 "Informe pelo menos um campo para atualizar."
             )
 
+        if payload.get("payment_method") == "credit":
+            raise ValueError(
+                "Compras no crédito serão implementadas no módulo de cartões."
+            )
+
         if "account_id" in payload:
             if payload["account_id"] is None:
                 raise ValueError("A conta não pode ser removida.")
 
             self._validate_account(
                 user_id,
-                data.account_id
+                payload["account_id"]
             )
 
         if "category_id" in payload:
@@ -190,13 +198,8 @@ class TransactionService:
 
             self._validate_category(
                 user_id,
-                data.category_id,
+                payload["category_id"],
                 current["transaction_type"]
-            )
-
-        if current["transaction_type"] not in ("income", "expense"):
-            raise ValueError(
-                "Este módulo só permite atualizar receitas e despesas."
             )
 
         updated = self.repository.update(
@@ -218,7 +221,12 @@ class TransactionService:
 
         self.get(user_id, transaction_id)
 
-        return self.repository.delete(
+        deleted = self.repository.delete(
             user_id,
             transaction_id
         )
+
+        if not deleted:
+            raise ValueError("Não foi possível excluir a transação.")
+
+        return deleted
